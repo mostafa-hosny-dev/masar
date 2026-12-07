@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مسار — تسجيل الرحلات</title>
+<meta name="description" content="تسجيل رحلاتك: خط على الخريطة، مسافة، وقت، وستوب بوينت لكل وقفة.">
+<meta name="theme-color" content="#0B2B24" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F8F5" media="(prefers-color-scheme: light)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مسار">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --bg:#F2F8F5; --bg2:#E7F1EC; --card:#FFFFFF; --ink:#0B2B24; --muted:#5E7C73;
+    --line:#DCE8E3; --green:#0E3B32; --green2:#14503F; --mint:#8FE3C4; --mint2:#2E9C79;
+    --mint-soft:#DDF6EC; --danger:#C2453C; --shadow:0 10px 30px rgba(11,43,36,.10);
+    --radius:22px;
+  }
+  html[data-theme="dark"]{
+    --bg:#061310; --bg2:#0A1D17; --card:#0F231D; --ink:#E9F7F1; --muted:#8FB0A5;
+    --line:#1B362E; --green:#0B2A23; --green2:#123C31; --mint:#8FE3C4; --mint2:#57CBA4;
+    --mint-soft:#123129; --danger:#E06B60; --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 100% -10%, var(--bg2), var(--bg)) fixed;
+    color:var(--ink);
+    font-family:"Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    font-size:16px; line-height:1.5;
+    min-height:100dvh;
+  }
+  .app{max-width:560px; margin:0 auto; padding:14px 14px calc(108px + env(safe-area-inset-bottom));}
+  header{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:6px 2px 14px}
+  .brand{display:flex; align-items:center; gap:10px}
+  .logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(140deg,var(--green),var(--green2));box-shadow:var(--shadow)}
+  .logo svg{width:24px;height:24px}
+  h1{font-size:20px;font-weight:800;margin:0;letter-spacing:.2px}
+  .brand p{margin:0;font-size:12px;color:var(--muted)}
+  .icon-btn{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);font-size:18px;display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 10px}
+  .chip{font-size:12px;padding:6px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);
+    color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+  .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+  .chip.on{color:var(--green);background:var(--mint-soft);border-color:transparent}
+  html[data-theme="dark"] .chip.on{color:var(--mint)}
+  .chip.on .dot{background:var(--mint2)}
+  .chip.bad{color:var(--danger);border-color:var(--danger)}
+  .chip.bad .dot{background:var(--danger)}
+  .warn{background:var(--mint-soft); border:1px solid transparent; border-radius:16px; padding:10px 12px;
+    font-size:12.5px; color:var(--ink); display:flex; gap:8px; align-items:flex-start; margin-bottom:12px}
+  .warn b{font-weight:700}
+  .warn .ico{flex:0 0 auto; font-size:14px; line-height:1.3}
+  body.tracking .warn .long{display:none}
+  body.tracking .map{height:38vh; min-height:230px}
+  body.tracking #installBtn{display:none}
+  .privacy{font-size:11.5px; color:var(--muted); text-align:center; margin:10px 4px 0; line-height:1.6}
+  .recenter{position:absolute; z-index:600; right:10px; top:10px; width:40px; height:40px; border-radius:13px;
+    background:var(--card); border:1px solid var(--line); color:var(--ink); display:grid; place-items:center;
+    box-shadow:var(--shadow); cursor:pointer}
+  .recenter svg{width:20px;height:20px}
+  .mapwrap{position:relative}
+  .map{height:46vh; min-height:280px; border-radius:var(--radius); overflow:hidden; border:1px solid var(--line);
+    box-shadow:var(--shadow); background:var(--bg2); z-index:0}
+  .stats{display:grid; grid-template-columns:1.1fr 1.2fr .8fr; gap:8px; margin:12px 0}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:10px 8px; text-align:center;
+    box-shadow:var(--shadow)}
+  .stat .k{display:block; font-size:11px; color:var(--muted); margin-bottom:2px}
+  .stat b{font-size:19px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.3px}
+  .stat .u{font-size:11px; color:var(--muted); margin-inline-start:2px}
+  .stopcard{background:linear-gradient(150deg,var(--green),var(--green2)); color:#EAFBF4; border-radius:20px;
+    padding:12px 14px; display:flex; align-items:center; gap:12px; margin-bottom:12px; box-shadow:var(--shadow)}
+  .stopcard .pin{width:38px;height:38px;border-radius:12px;background:rgba(143,227,196,.18);display:grid;place-items:center;flex:0 0 auto}
+  .stopcard .pin svg{width:20px;height:20px}
+  .stopcard .t{font-size:12.5px; opacity:.85; margin:0}
+  .stopcard .v{font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; margin:0; letter-spacing:.5px}
+  .stopcard .meta{margin-inline-start:auto; text-align:end; font-size:11.5px; opacity:.8}
+  .actions{display:grid; gap:10px; margin-top:4px}
+  .btn{appearance:none; border:none; border-radius:18px; padding:15px 18px; font-family:inherit; font-size:16px;
+    font-weight:700; cursor:pointer; width:100%; transition:transform .08s ease, opacity .15s}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:linear-gradient(135deg,var(--mint),#5FD3AE); color:#06301F; box-shadow:var(--shadow)}
+  .btn.danger{background:transparent; color:var(--danger); border:1.5px solid var(--danger)}
+  .btn.ghost{background:var(--card); color:var(--ink); border:1px solid var(--line); font-size:14px; padding:12px; box-shadow:var(--shadow)}
+  .btn.small{font-size:13.5px; padding:11px 14px; border-radius:14px; width:auto}
+  h2{font-size:17px; margin:18px 2px 10px; font-weight:800}
+  .triplist{display:grid; gap:10px}
+  .trip{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 14px; box-shadow:var(--shadow);
+    display:flex; align-items:center; gap:12px; cursor:pointer}
+  .trip .d{flex:1 1 auto; min-width:0}
+  .trip .d h3{margin:0; font-size:14.5px; font-weight:700}
+  .trip .d p{margin:2px 0 0; font-size:12px; color:var(--muted)}
+  .trip .go{color:var(--muted); font-size:18px}
+  .empty{background:var(--card); border:1px dashed var(--line); border-radius:18px; padding:22px 16px; text-align:center;
+    color:var(--muted); font-size:13.5px}
+  .tabs{position:fixed; inset-inline:0; bottom:0; z-index:50; display:flex; justify-content:center;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom)); background:linear-gradient(to top, var(--bg) 65%, transparent)}
+  .tabbar{display:flex; gap:6px; background:var(--card); border:1px solid var(--line); border-radius:20px;
+    padding:6px; box-shadow:var(--shadow); width:min(420px,100%)}
+  .tabbar button{flex:1; border:none; background:transparent; font-family:inherit; font-size:13.5px; font-weight:700;
+    color:var(--muted); padding:10px; border-radius:14px; cursor:pointer}
+  .tabbar button.active{background:var(--mint-soft); color:var(--ink)}
+  html[data-theme="dark"] .tabbar button.active{color:var(--mint)}
+  .sheet{position:fixed; inset:0; z-index:80; background:var(--bg); display:flex; flex-direction:column;
+    transform:translateY(100%); transition:transform .22s ease; overflow-y:auto}
+  .sheet.open{transform:translateY(0)}
+  .sheet .head{display:flex; align-items:center; justify-content:space-between; padding:14px 16px 8px;
+    position:sticky; top:0; background:var(--bg); z-index:2}
+  .sheet .head h2{margin:0; font-size:16px}
+  .sheet .body{padding:0 14px calc(28px + env(safe-area-inset-bottom))}
+  .sheet .map{height:38vh; min-height:240px}
+  .stoprow{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:13px}
+  .stoprow:last-child{border-bottom:none}
+  .stoprow .n{width:26px;height:26px;border-radius:9px;background:var(--mint-soft);color:var(--green);
+    display:grid;place-items:center;font-weight:800;font-size:12px;flex:0 0 auto}
+  html[data-theme="dark"] .stoprow .n{color:var(--mint)}
+  .stoprow .v{margin-inline-start:auto; font-weight:800; font-variant-numeric:tabular-nums}
+  .hidden{display:none !important}
+  .leaflet-container{font-family:inherit}
+  .leaflet-control-attribution{font-size:9px !important; opacity:.75}
+  .stoplabel{background:var(--green); color:#EAFBF4; border:none; border-radius:10px; padding:3px 7px;
+    font-family:inherit; font-size:11px; font-weight:700; box-shadow:0 4px 12px rgba(0,0,0,.3); direction:rtl}
+  .stoplabel:before{display:none}
+  .stoplabel i{font-style:normal; display:inline-grid; place-items:center; width:15px; height:15px; border-radius:50%;
+    background:rgba(143,227,196,.22); color:var(--mint); font-size:9.5px; font-weight:800; margin-inline-start:5px; vertical-align:middle}
+  .stoplabel b{font-variant-numeric:tabular-nums; margin-inline-start:7px; padding-inline-start:7px; color:var(--mint);
+    border-inline-start:1px solid rgba(143,227,196,.45)}
+  .stoplabel.live{background:var(--mint); color:#06301F}
+  .stoplabel.live b{color:#06301F}
+  .pulse{width:16px;height:16px;border-radius:50%;background:var(--mint2);border:3px solid #fff;
+    box-shadow:0 0 0 0 rgba(46,156,121,.6); animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,156,121,.55)}70%{box-shadow:0 0 0 14px rgba(46,156,121,0)}100%{box-shadow:0 0 0 0 rgba(46,156,121,0)}}
+  .toast{position:fixed; inset-inline:0; bottom:96px; display:flex; justify-content:center; z-index:90; pointer-events:none}
+  .toast div{background:var(--green); color:#EAFBF4; padding:10px 16px; border-radius:14px; font-size:13px;
+    box-shadow:var(--shadow); opacity:0; transform:translateY(8px); transition:.2s}
+  .toast.show div{opacity:1; transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8FE3C4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 18c4-1 3-6 7-7s4-4 8-5"/><circle cx="4" cy="18" r="2" fill="#8FE3C4" stroke="none"/><circle cx="19" cy="6" r="2.2" fill="#8FE3C4" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <h1>مسار</h1>
+        <p>تسجيل رحلتك خطوة بخطوة على الخريطة</p>
+      </div>
+    </div>
+    <button id="themeBtn" class="icon-btn" aria-label="تبديل الوضع الليلي">🌙</button>
+  </header>
+
+  <section id="liveView">
+    <div class="chips">
+      <span id="gpsChip" class="chip"><span class="dot"></span>GPS مش متفعّل</span>
+      <span id="wakeChip" class="chip"><span class="dot"></span>الشاشة</span>
+      <span id="netChip" class="chip"><span class="dot"></span>الخريطة</span>
+    </div>
+
+    <div class="warn" id="warnBox">
+      <span class="ico">⚠️</span>
+      <span><b>سيب التطبيق مفتوح والشاشة مولعة.</b> <span class="long">المتصفح مش بيسجل الحركة وانت بره التطبيق أو الشاشة مقفولة. سجّل وشاشة الموبايل مفتوحة على الصفحة دي.</span></span>
+    </div>
+
+    <div class="mapwrap">
+      <div id="map" class="map"></div>
+      <button id="recenter" class="recenter hidden" aria-label="توسيط على موقعي">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3"/></svg>
+      </button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span class="k">المسافة</span><b id="distVal">0.00</b><span class="u">كم</span></div>
+      <div class="stat"><span class="k">الوقت</span><b id="timeVal">00:00:00</b></div>
+      <div class="stat"><span class="k">ستوب بوينت</span><b id="stopsVal">0</b></div>
+    </div>
+
+    <div id="stopCard" class="stopcard hidden">
+      <div class="pin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8FE3C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/>
+        </svg>
+      </div>
+      <div>
+        <p class="t">ستوب بوينت — واقف هنا من</p>
+        <p class="v" id="stopTimer">00:00:00</p>
+      </div>
+      <div class="meta">
+        <div id="stopIndex">ستوب 1</div>
+        <div id="stopCoords" dir="ltr"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="startBtn" class="btn primary">ابدأ الرحلة</button>
+      <button id="endBtn" class="btn danger hidden">إنهاء الرحلة</button>
+      <button id="installBtn" class="btn ghost hidden">ثبّت التطبيق على الشاشة الرئيسية</button>
+      <p class="privacy">كل الرحلات بتتسجل على تليفونك بس — مفيش حاجة بتطلع منه.</p>
+    </div>
+  </section>
+
+  <section id="tripsView" class="hidden">
+    <h2>رحلاتي</h2>
+    <div id="tripList" class="triplist"></div>
+  </section>
+</div>
+
+<nav class="tabs">
+  <div class="tabbar">
+    <button id="tabLive" class="active">الرحلة</button>
+    <button id="tabTrips">رحلاتي</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"><div></div></div>
+
+<div class="sheet" id="detail">
+  <div class="head">
+    <h2 id="detailTitle">تفاصيل الرحلة</h2>
+    <button class="icon-btn" id="detailClose" aria-label="قفل">✕</button>
+  </div>
+  <div class="body">
+    <div id="detailMap" class="map"></div>
+    <div class="stats">
+      <div class="stat"><span class="k">المسافة</span><b id="dDist">0.00</b><span class="u">كم</span></div>
+      <div class="stat"><span class="k">الوقت</span><b id="dTime">00:00:00</b></div>
+      <div class="stat"><span class="k">ستوب بوينت</span><b id="dStops">0</b></div>
+    </div>
+    <h2>الستوبات</h2>
+    <div id="detailStops"></div>
+    <div class="actions" style="margin-top:14px">
+      <button id="deleteTrip" class="btn danger small">مسح الرحلة</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- helpers ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+  var R = 6371000;
+  function haversine(a, b){
+    var dLat = (b.lat - a.lat) * Math.PI/180;
+    var dLon = (b.lng - a.lng) * Math.PI/180;
+    var la1 = a.lat * Math.PI/180, la2 = b.lat * Math.PI/180;
+    var h = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return 2*R*Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function pad(n){ return (n<10?"0":"") + n; }
+  function hms(ms){
+    if (ms < 0) ms = 0;
+    var s = Math.floor(ms/1000);
+    return pad(Math.floor(s/3600)) + ":" + pad(Math.floor(s%3600/60)) + ":" + pad(s%60);
+  }
+  function km(m){ return (m/1000).toFixed(2); }
+  function arDate(ts){
+    try{
+      return new Date(ts).toLocaleString("ar-EG-u-nu-latn", {day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"});
+    }catch(e){
+      var d = new Date(ts);
+      return d.getDate() + "/" + (d.getMonth()+1) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
+  }
+  function toast(msg){
+    var t = $("toast"); t.firstChild.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- config ---------- */
+  var CFG = {
+    maxAccuracy: 60,      // meters: throw away fixes worse than this
+    minStep: 8,           // meters: displacement that counts as real movement
+    stopAfter: 8000,      // ms without real movement before we drop a stop point
+    maxSpeed: 65,         // m/s sanity check (234 km/h) - ignore teleports
+    staleFix: 30000       // ms: if GPS went quiet this long, don't invent a stop
+  };
+
+  /* ---------- storage (IndexedDB, stays on the phone) ---------- */
+  var DB = { name:"masar", ver:1, db:null };
+  function openDB(){
+    return new Promise(function(res, rej){
+      if (DB.db) return res(DB.db);
+      if (!("indexedDB" in window)) return rej(new Error("no-idb"));
+      var req = indexedDB.open(DB.name, DB.ver);
+      req.onupgradeneeded = function(){
+        var db = req.result;
+        if (!db.objectStoreNames.contains("trips")){
+          var s = db.createObjectStore("trips", {keyPath:"id"});
+          s.createIndex("startedAt", "startedAt");
+        }
+        if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", {keyPath:"k"});
+      };
+      req.onsuccess = function(){ DB.db = req.result; res(DB.db); };
+      req.onerror = function(){ rej(req.error); };
+    });
+  }
+  function tx(store, mode){
+    return openDB().then(function(db){ return db.transaction(store, mode).objectStore(store); });
+  }
+  function putTrip(trip){
+    return tx("trips","readwrite").then(function(s){
+      return new Promise(function(res, rej){ var r = s.put(trip); r.onsuccess = function(){res(true);}; r.onerror = function(){rej(r.error);}; });
+    });
+  }
+  function allTrips(){
+    return tx("trips","readonly").then(function(s){
+      return new Promise(function(res, rej){
+        var out = [];
+        var r = s.openCursor();
+        r.onsuccess = function(){ var c = r.result; if (c){ out.push(c.value); c.continue(); } else { out.sort(function(a,b){return b.startedAt - a.startedAt;}); res(out); } };
+        r.onerror = function(){ rej(r.error); };
+      });
+    });
+  }
+  function delTrip(id){
+    return tx("trips","readwrite").then(function(s){
+      return new Promise(function(res, rej){ var r = s.delete(id); r.onsuccess = function(){res(true);}; r.onerror = function(){rej(r.error);}; });
+    });
+  }
+  function setMeta(k, v){
+    return tx("meta","readwrite").then(function(s){
+      return new Promise(function(res){ var r = s.put({k:k, v:v}); r.onsuccess = function(){res(true);}; r.onerror = function(){res(false);}; });
+    });
+  }
+  function getMeta(k){
+    return tx("meta","readonly").then(function(s){
+      return new Promise(function(res){ var r = s.get(k); r.onsuccess = function(){ res(r.result ? r.result.v : null); }; r.onerror = function(){ res(null); }; });
+    });
+  }
+  function clearMeta(k){
+    return tx("meta","readwrite").then(function(s){
+      return new Promise(function(res){ var r = s.delete(k); r.onsuccess = function(){res(true);}; r.onerror = function(){res(false);}; });
+    });
+  }
+
+  /* ---------- theme ---------- */
+  var THEME_KEY = "masar-theme";
+  var ICON_MOON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>';
+  var ICON_SUN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 12H2M22 12h-2.2M5.6 5.6 7.2 7.2M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>';
+  function applyTheme(t){
+    document.documentElement.setAttribute("data-theme", t);
+    $("themeBtn").innerHTML = (t === "dark") ? ICON_SUN : ICON_MOON;
+    try{ localStorage.setItem(THEME_KEY, t); }catch(e){}
+  }
+  var savedTheme = null;
+  try{ savedTheme = localStorage.getItem(THEME_KEY); }catch(e){}
+  applyTheme(savedTheme || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  $("themeBtn").addEventListener("click", function(){
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  /* ---------- map ---------- */
+  var map = L.map("map", {zoomControl:false, attributionControl:true}).setView([30.0444, 31.2357], 11);
+  L.control.zoom({position:"topleft"}).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, attribution: '© مساهمو <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+
+  var pathLine = L.polyline([], {color:"#2E9C79", weight:5, opacity:.95, lineJoin:"round", lineCap:"round", smoothFactor:1.4}).addTo(map);
+  var pathGlow = L.polyline([], {color:"#8FE3C4", weight:11, opacity:.35, lineJoin:"round", lineCap:"round", smoothFactor:1.4}).addTo(map);
+  var meMarker = null;
+  var stopLayer = L.layerGroup().addTo(map);
+  var follow = true;
+  function setFollow(on){
+    follow = on;
+    var b = document.getElementById("recenter");
+    if (b) b.classList.toggle("hidden", on);
+  }
+  map.on("dragstart", function(){ setFollow(false); });
+
+  function setMe(lat, lng){
+    if (!meMarker){
+      meMarker = L.marker([lat,lng], {
+        icon: L.divIcon({className:"", html:'<div class="pulse"></div>', iconSize:[16,16], iconAnchor:[8,8]}),
+        interactive:false, zIndexOffset:800
+      }).addTo(map);
+    } else {
+      meMarker.setLatLng([lat,lng]);
+    }
+    if (follow) map.panTo([lat,lng], {animate:true, duration:.4});
+  }
+
+  function stopLabel(stop, index, live){
+    return '<span>ستوب</span><i>' + (index+1) + '</i><b>' + hms(live ? Date.now() - stop.startAt : (stop.endAt - stop.startAt)) + '</b>';
+  }
+  function addStopMarker(stop, index){
+    var m = L.circleMarker([stop.lat, stop.lng], {
+      radius: 8, color:"#0E3B32", weight:3, fillColor:"#8FE3C4", fillOpacity:1
+    }).addTo(stopLayer);
+    m.bindTooltip(stopLabel(stop, index, false), {permanent:true, direction:"top", offset:[0,-10], className:"stoplabel"});
+    m._stopRef = stop; m._stopIndex = index;
+    return m;
+  }
+  function refreshStopTooltips(){
+    stopLayer.eachLayer(function(m){
+      if (m._stopRef){
+        m.setTooltipContent(stopLabel(m._stopRef, m._stopIndex, m._stopRef.endAt == null));
+      }
+    });
+  }
+
+  /* ---------- state ---------- */
+  var trip = null;          // active trip object
+  var watchId = null;
+  var lastFix = null;       // {lat,lng,t}
+  var lastMoveAt = 0;       // last time we saw real movement
+  var activeStop = null;    // {id, lat, lng, startAt, endAt}
+  var wakeLock = null;
+  var tickTimer = null;
+  var saveTimer = null;
+  var lastSaveAt = 0;
+
+  function newTrip(){
+    return {
+      id: "t" + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+      startedAt: Date.now(), endedAt: null, distanceM: 0,
+      points: [], stops: [], status: "active"
+    };
+  }
+
+  /* ---------- chips ---------- */
+  function setChip(el, on, text, bad){
+    el.className = "chip" + (bad ? " bad" : (on ? " on" : ""));
+    el.innerHTML = '<span class="dot"></span>' + text;
+  }
+  function updateWakeChip(){
+    if (!("wakeLock" in navigator)){ setChip($("wakeChip"), false, "الشاشة: المتصفح مش بيدعم", false); return; }
+    if (wakeLock && !wakeLock.released) setChip($("wakeChip"), true, "الشاشة مولعة", false);
+    else if (trip) setChip($("wakeChip"), false, "الشاشة ممكن تقفل", true);
+    else setChip($("wakeChip"), false, "الشاشة", false);
+  }
+
+  async function keepAwake(){
+    try{
+      if ("wakeLock" in navigator && !(wakeLock && !wakeLock.released)){
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", function(){ wakeLock = null; updateWakeChip(); });
+        updateWakeChip();
+      }
+    }catch(e){ updateWakeChip(); }
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible" && trip) keepAwake();
+  });
+
+  /* ---------- rendering ---------- */
+  function renderStats(){
+    var now = trip ? Date.now() : 0;
+    $("distVal").textContent = trip ? km(trip.distanceM) : "0.00";
+    $("timeVal").textContent = trip ? hms(now - trip.startedAt) : "00:00:00";
+    $("stopsVal").textContent = trip ? String(trip.stops.length) : "0";
+  }
+  function renderStopCard(){
+    var card = $("stopCard");
+    if (activeStop && trip){
+      card.classList.remove("hidden");
+      $("stopTimer").textContent = hms(Date.now() - activeStop.startAt);
+      $("stopIndex").textContent = "ستوب " + trip.stops.length;
+      $("stopCoords").textContent = activeStop.lat.toFixed(5) + ", " + activeStop.lng.toFixed(5);
+    } else {
+      card.classList.add("hidden");
+    }
+  }
+
+  /* ---------- tracking ---------- */
+  function onFix(pos){
+    var c = pos.coords;
+    var lat = c.latitude, lng = c.longitude, acc = c.accuracy || 999;
+    var t = pos.timestamp || Date.now();
+    setChip($("gpsChip"), true, "GPS شغّال ±" + Math.round(acc) + "م", false);
+
+    if (!trip) return;
+    if (acc > CFG.maxAccuracy) return;                 // noisy fix, skip
+
+    var p = {lat:lat, lng:lng, t:t, acc:Math.round(acc)};
+    setMe(lat, lng);
+
+    if (!lastFix){
+      lastFix = p;
+      trip.points.push(p);
+      pathLine.setLatLngs(trip.points.map(function(q){return [q.lat,q.lng];}));
+      pathGlow.setLatLngs(trip.points.map(function(q){return [q.lat,q.lng];}));
+      map.setView([lat,lng], 16);
+      return;
+    }
+
+    var d = haversine(lastFix, p);
+    var dt = Math.max(0.5, (t - lastFix.t) / 1000);
+    var speed = d / dt;
+
+    if (d > CFG.maxSpeed * dt) return;                 // teleport / bad fix
+
+    // real movement: 8 m of displacement, or 4 m after a few seconds (slow walking)
+    var moved = (d >= CFG.minStep) || (d >= CFG.minStep/2 && (t - lastFix.t) >= 4000);
+
+    if (moved){
+      trip.distanceM += d;
+      lastFix = p;
+      trip.points.push(p);
+      pathLine.setLatLngs(trip.points.map(function(q){return [q.lat,q.lng];}));
+      pathGlow.setLatLngs(trip.points.map(function(q){return [q.lat,q.lng];}));
+      lastMoveAt = t;
+      if (activeStop){
+        activeStop.endAt = t;
+        activeStop = null;
+        refreshStopTooltips(); renderStopCard();
+        toast("مشيت تاني — الستوب اتقفل");
+      }
+    } else if (!lastMoveAt){
+      lastMoveAt = t;
+    }
+
+    renderStats();
+    if (t - lastSaveAt > 8000) saveActive();
+  }
+
+  function onFixError(err){
+    var msg = "GPS مش شغّال";
+    if (err && err.code === 1) msg = "مرفوض: لازم تسمح بالموقع";
+    else if (err && err.code === 2) msg = "مفيش إشارة GPS";
+    else if (err && err.code === 3) msg = "GPS بطيء";
+    setChip($("gpsChip"), false, msg, true);
+  }
+
+  function startWatch(){
+    if (watchId !== null) return;
+    if (!navigator.geolocation){ setChip($("gpsChip"), false, "المتصفح مش بيدعم الموقع", true); return; }
+    watchId = navigator.geolocation.watchPosition(onFix, onFixError, {
+      enableHighAccuracy: true, maximumAge: 0, timeout: 20000
+    });
+  }
+  function stopWatch(){
+    if (watchId !== null && navigator.geolocation){ navigator.geolocation.clearWatch(watchId); watchId = null; }
+  }
+
+  function saveActive(){
+    if (!trip) return;
+    lastSaveAt = Date.now();
+    setMeta("active", trip);
+  }
+
+  function checkStop(){
+    if (!trip || activeStop || !lastFix || !lastMoveAt) return;
+    var now = Date.now();
+    if (now - lastFix.t > CFG.staleFix) return;         // GPS went quiet, don't guess
+    if (now - lastMoveAt < CFG.stopAfter) return;
+    activeStop = {
+      id: "s" + now.toString(36),
+      lat: lastFix.lat, lng: lastFix.lng,
+      startAt: lastMoveAt, endAt: null
+    };
+    trip.stops.push(activeStop);
+    addStopMarker(activeStop, trip.stops.length-1);
+    renderStopCard(); renderStats();
+    toast("ستوب بوينت اتسجل");
+    saveActive();
+  }
+
+  function beginTrip(resume){
+    if (resume && resume.points && resume.points.length){
+      trip = resume;
+      trip.status = "active";
+      lastFix = trip.points[trip.points.length-1] || null;
+      var pts = trip.points.map(function(q){return [q.lat,q.lng];});
+      pathLine.setLatLngs(pts); pathGlow.setLatLngs(pts);
+      trip.stops.forEach(function(s, i){ addStopMarker(s, i); });
+      var last = trip.points[trip.points.length-1];
+      if (last){ map.setView([last.lat,last.lng], 16); setMe(last.lat,last.lng); }
+    } else {
+      trip = newTrip();
+      lastFix = null; lastMoveAt = 0; activeStop = null;
+      pathLine.setLatLngs([]); pathGlow.setLatLngs([]); stopLayer.clearLayers();
+      if (meMarker){ map.removeLayer(meMarker); meMarker = null; }
+      saveActive();
+    }
+    $("startBtn").classList.add("hidden");
+    $("endBtn").classList.remove("hidden");
+    document.body.classList.add("tracking");
+    startWatch();
+    keepAwake();
+    renderStats(); renderStopCard();
+    if (tickTimer) clearInterval(tickTimer);
+    tickTimer = setInterval(function(){
+      renderStats(); renderStopCard(); refreshStopTooltips();
+      checkStop();
+    }, 1000);
+    toast(resume ? "كمّلت الرحلة" : "بدأنا نسجل — سيب الشاشة مولعة");
+  }
+
+  function endTrip(){
+    if (!trip) return;
+    if (!confirm("تحب تنهي الرحلة وتحفظها؟")) return;
+    if (activeStop){ activeStop.endAt = Date.now(); activeStop = null; }
+    trip.endedAt = Date.now();
+    trip.status = "done";
+    stopWatch();
+    if (tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+    if (wakeLock && !wakeLock.released){ try{ wakeLock.release(); }catch(e){} wakeLock = null; }
+    var finished = JSON.parse(JSON.stringify(trip));
+    putTrip(finished).then(function(){ clearMeta("active"); });
+    trip = null; lastFix = null; lastMoveAt = 0; activeStop = null;
+    $("startBtn").classList.remove("hidden");
+    $("endBtn").classList.add("hidden");
+    $("stopCard").classList.add("hidden");
+    document.body.classList.remove("tracking");
+    setFollow(true);
+    pathLine.setLatLngs([]); pathGlow.setLatLngs([]); stopLayer.clearLayers();
+    renderStats();
+    loadTrips();
+    toast("اتحفظت في رحلاتي");
+  }
+
+  /* ---------- trips list ---------- */
+  function tripSummary(t){
+    var dur = (t.endedAt || Date.now()) - t.startedAt;
+    return {dist: km(t.distanceM), dur: hms(dur), stops: t.stops.length};
+  }
+  function loadTrips(){
+    allTrips().then(function(list){
+      var box = $("tripList");
+      if (!list.length){
+        box.innerHTML = '<div class="empty">مفيش رحلات محفوظة لسه.<br>اضغط «ابدأ الرحلة» وسيب الشاشة مولعة.</div>';
+        return;
+      }
+      box.innerHTML = "";
+      list.forEach(function(t){
+        var s = tripSummary(t);
+        var el = document.createElement("div");
+        el.className = "trip";
+        el.innerHTML = '<div class="d"><h3>' + arDate(t.startedAt) + '</h3>' +
+          '<p>' + s.dist + ' كم • ' + s.dur + ' • ' + s.stops + ' ستوب</p></div><div class="go">‹</div>';
+        el.addEventListener("click", function(){ openDetail(t.id); });
+        box.appendChild(el);
+      });
+    }).catch(function(){ $("tripList").innerHTML = '<div class="empty">التخزين مش متاح على المتصفح ده.</div>'; });
+  }
+
+  /* ---------- detail sheet ---------- */
+  var detailMap = null, detailLayer = null, currentDetail = null;
+  function openDetail(id){
+    allTrips().then(function(list){
+      var t = list.filter(function(x){return x.id === id;})[0];
+      if (!t) return;
+      currentDetail = t;
+      var s = tripSummary(t);
+      $("detailTitle").textContent = arDate(t.startedAt);
+      $("dDist").textContent = s.dist;
+      $("dTime").textContent = s.dur;
+      $("dStops").textContent = String(s.stops);
+      $("detail").classList.add("open");
+      if (!detailMap){
+        detailMap = L.map("detailMap", {zoomControl:false, attributionControl:true});
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom:19, attribution:'© مساهمو <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(detailMap);
+        detailLayer = L.layerGroup().addTo(detailMap);
+      }
+      setTimeout(function(){
+        detailMap.invalidateSize();
+        detailLayer.clearLayers();
+        var pts = t.points.map(function(q){return [q.lat,q.lng];});
+        if (pts.length){
+          L.polyline(pts, {color:"#8FE3C4", weight:10, opacity:.35}).addTo(detailLayer);
+          L.polyline(pts, {color:"#2E9C79", weight:5}).addTo(detailLayer);
+          detailMap.fitBounds(pts, {padding:[26,26]});
+        } else {
+          detailMap.setView([30.05,31.25], 12);
+        }
+        t.stops.forEach(function(st, i){
+          var m = L.circleMarker([st.lat, st.lng], {radius:8, color:"#0E3B32", weight:3, fillColor:"#8FE3C4", fillOpacity:1}).addTo(detailLayer);
+          m.bindTooltip('<span>ستوب</span><i>' + (i+1) + '</i><b>' + hms((st.endAt||st.startAt) - st.startAt) + '</b>',
+            {permanent:true, direction:"top", offset:[0,-10], className:"stoplabel"});
+        });
+      }, 60);
+      var rows = t.stops.map(function(st, i){
+        return '<div class="stoprow"><span class="n">' + (i+1) + '</span>' +
+               '<span>وقف الساعة ' + arDate(st.startAt).split(" ").slice(-1)[0] + '</span>' +
+               '<span class="v">' + hms((st.endAt||st.startAt) - st.startAt) + '</span></div>';
+      }).join("");
+      $("detailStops").innerHTML = rows || '<div class="empty">مفيش ستوبات في الرحلة دي.</div>';
+    });
+  }
+  $("detailClose").addEventListener("click", function(){ $("detail").classList.remove("open"); });
+  $("deleteTrip").addEventListener("click", function(){
+    if (!currentDetail) return;
+    if (!confirm("تمسح الرحلة دي؟")) return;
+    delTrip(currentDetail.id).then(function(){
+      $("detail").classList.remove("open");
+      currentDetail = null;
+      loadTrips();
+      toast("اتمسحت");
+    });
+  });
+
+  /* ---------- tabs ---------- */
+  $("tabLive").addEventListener("click", function(){
+    $("liveView").classList.remove("hidden"); $("tripsView").classList.add("hidden");
+    this.classList.add("active"); $("tabTrips").classList.remove("active");
+    setTimeout(function(){ map.invalidateSize(); }, 60);
+  });
+  $("tabTrips").addEventListener("click", function(){
+    $("tripsView").classList.remove("hidden"); $("liveView").classList.add("hidden");
+    this.classList.add("active"); $("tabLive").classList.remove("active");
+    loadTrips();
+  });
+
+  $("recenter").addEventListener("click", function(){
+    setFollow(true);
+    var p = lastFix || (trip && trip.points[trip.points.length-1]);
+    if (p) map.setView([p.lat, p.lng], Math.max(map.getZoom(), 16), {animate:true});
+  });
+
+  /* ---------- buttons ---------- */
+  var pendingResume = null;
+  $("startBtn").addEventListener("click", function(){
+    var r = pendingResume; pendingResume = null;
+    $("startBtn").textContent = "ابدأ الرحلة";
+    beginTrip(r);
+  });
+  $("endBtn").addEventListener("click", endTrip);
+
+  /* ---------- install ---------- */
+  var deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault(); deferredPrompt = e;
+    $("installBtn").classList.remove("hidden");
+  });
+  $("installBtn").addEventListener("click", function(){
+    if (!deferredPrompt){
+      toast("من قائمة المتصفح: Add to Home Screen");
+      return;
+    }
+    deferredPrompt.prompt();
+    deferredPrompt = null;
+    $("installBtn").classList.add("hidden");
+  });
+  window.addEventListener("appinstalled", function(){ $("installBtn").classList.add("hidden"); });
+
+  /* ---------- boot ---------- */
+  function boot(){
+    renderStats(); loadTrips(); updateWakeChip();
+    if (navigator.permissions && navigator.geolocation){
+      navigator.permissions.query({name:"geolocation"}).then(function(st){
+        if (st.state !== "granted") return;
+        navigator.geolocation.getCurrentPosition(function(pos){
+          if (!trip && meMarker === null) map.setView([pos.coords.latitude, pos.coords.longitude], 15);
+        }, function(){}, {enableHighAccuracy:false, timeout:8000, maximumAge:60000});
+      }).catch(function(){});
+    }
+    setChip($("netChip"), true, "خريطة OSM", false);
+    getMeta("active").then(function(a){
+      if (a && a.points && a.points.length){
+        var pts = a.points.map(function(q){return [q.lat,q.lng];});
+        pathLine.setLatLngs(pts); pathGlow.setLatLngs(pts);
+        a.stops.forEach(function(s,i){ addStopMarker(s,i); });
+        map.fitBounds(pts, {padding:[30,30]});
+        $("startBtn").textContent = "استئناف الرحلة المفتوحة";
+        pendingResume = a;
+      }
+    });
+    if ("serviceWorker" in navigator){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    }
+  }
+  if (window.L) boot(); else window.addEventListener("load", boot);
+})();
+</script>
+</body>
+</html>
