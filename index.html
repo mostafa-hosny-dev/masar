@@ -969,7 +969,9 @@
         head.innerHTML = '<div class="dname">' + dayLabel(g.ts) + '</div>' +
           '<div class="dtot">' + g.trips.length + ' رحلة · ' + km(totDist) + ' كم · ' + hms(totDur) + ' · ستوب ' + hms(totStop) + '</div>' +
           '<div class="dmoney">' + (totMoney > 0
-            ? 'الدخل ' + totMoney.toFixed(0) + ' ج.م' + (perKm ? ' · متوسط ' + perKm + ' ج.م/كم' : '')
+            ? 'الدخل ' + totMoney.toFixed(0) + ' ج.م' +
+              (totFuel >= 1 ? ' · بنزين ' + totFuel.toFixed(0) + ' · صافي ' + (totMoney - totFuel).toFixed(0) : '') +
+              (perKm ? ' · متوسط ' + perKm + ' ج.م/كم' : '')
             : 'مفيش أسعار متسجلة لسه') + '</div>';
         wrap.appendChild(head);
         var inner = document.createElement("div");
