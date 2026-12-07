@@ -95,7 +95,12 @@
   .btn.ghost{background:var(--card); color:var(--ink); border:1px solid var(--line); font-size:14px; padding:12px; box-shadow:var(--shadow)}
   .btn.small{font-size:13.5px; padding:11px 14px; border-radius:14px; width:auto}
   h2{font-size:17px; margin:18px 2px 10px; font-weight:800}
-  .triplist{display:grid; gap:10px}
+  .triplist{display:grid; gap:14px}
+  .daygroup{display:grid; gap:8px}
+  .dayhead{display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:0 4px}
+  .dayhead .dname{font-weight:800; font-size:14px}
+  .dayhead .dtot{font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; text-align:end}
+  .daygroup .triplist{display:grid; gap:8px}
   .trip{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 14px; box-shadow:var(--shadow);
     display:flex; align-items:center; gap:12px; cursor:pointer}
   .trip .d{flex:1 1 auto; min-width:0}
@@ -207,7 +212,8 @@
 
     <div class="actions">
       <button id="startBtn" class="btn primary">ابدأ الرحلة</button>
-      <button id="endBtn" class="btn danger hidden">إنهاء الرحلة</button>
+      <button id="newTripBtn" class="btn primary hidden">رحلة جديدة</button>
+      <button id="endBtn" class="btn danger small hidden">إنهاء (قف تمامًا)</button>
       <button id="installBtn" class="btn ghost hidden">ثبّت التطبيق على الشاشة الرئيسية</button>
       <p class="privacy">كل الرحلات بتتسجل على تليفونك بس — مفيش حاجة بتطلع منه.</p>
     </div>
@@ -240,7 +246,7 @@
       <div class="stat"><span class="k">الوقت</span><b id="dTime">00:00:00</b></div>
       <div class="stat"><span class="k">ستوب بوينت</span><b id="dStops">0</b></div>
     </div>
-    <h2>الستوبات</h2>
+    <h2 id="detailStopsTitle">الستوبات</h2>
     <div id="detailStops"></div>
     <div class="actions" style="margin-top:14px">
       <button id="deleteTrip" class="btn danger small">مسح الرحلة</button>
@@ -591,6 +597,7 @@
       saveActive();
     }
     $("startBtn").classList.add("hidden");
+    $("newTripBtn").classList.remove("hidden");
     $("endBtn").classList.remove("hidden");
     document.body.classList.add("tracking");
     startWatch();
@@ -604,9 +611,8 @@
     toast(resume ? "كمّلت الرحلة" : "بدأنا نسجل — سيب الشاشة مولعة");
   }
 
-  function endTrip(){
-    if (!trip) return;
-    if (!confirm("تحب تنهي الرحلة وتحفظها؟")) return;
+  function saveAndStop(){
+    if (!trip) return null;
     if (activeStop){ activeStop.endAt = Date.now(); activeStop = null; }
     trip.endedAt = Date.now();
     trip.status = "done";
@@ -614,23 +620,77 @@
     if (tickTimer){ clearInterval(tickTimer); tickTimer = null; }
     if (wakeLock && !wakeLock.released){ try{ wakeLock.release(); }catch(e){} wakeLock = null; }
     var finished = JSON.parse(JSON.stringify(trip));
-    putTrip(finished).then(function(){ clearMeta("active"); });
+    putTrip(finished).then(function(){ clearMeta("active"); loadTrips(); });
+    return finished;
+  }
+
+  function resetLive(){
     trip = null; lastFix = null; lastMoveAt = 0; activeStop = null;
-    $("startBtn").classList.remove("hidden");
-    $("endBtn").classList.add("hidden");
+    pathLine.setLatLngs([]); pathGlow.setLatLngs([]); stopLayer.clearLayers();
+    if (meMarker){ map.removeLayer(meMarker); meMarker = null; }
     $("stopCard").classList.add("hidden");
     document.body.classList.remove("tracking");
     setFollow(true);
-    pathLine.setLatLngs([]); pathGlow.setLatLngs([]); stopLayer.clearLayers();
     renderStats();
-    loadTrips();
+  }
+
+  function showIdleButtons(){
+    $("startBtn").classList.remove("hidden");
+    $("newTripBtn").classList.add("hidden");
+    $("endBtn").classList.add("hidden");
+  }
+
+  function endTrip(){
+    if (!trip) return;
+    if (!confirm("تحب تنهي الرحلة وتحفظها؟")) return;
+    saveAndStop();
+    resetLive();
+    showIdleButtons();
     toast("اتحفظت في رحلاتي");
+  }
+
+  function startNewTrip(){
+    if (!trip) return;
+    saveAndStop();
+    resetLive();
+    beginTrip(null);
+    toast("الرحلة اللي فاتت اتحفظت — دي رحلة جديدة");
   }
 
   /* ---------- trips list ---------- */
   function tripSummary(t){
     var dur = (t.endedAt || Date.now()) - t.startedAt;
     return {dist: km(t.distanceM), dur: hms(dur), stops: t.stops.length};
+  }
+  function stopMs(t){
+    var s = 0;
+    (t.stops || []).forEach(function(st){ s += Math.max(0, (st.endAt || st.startAt) - st.startAt); });
+    return s;
+  }
+  function dayKey(ts){
+    var d = new Date(ts);
+    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+  }
+  function dayLabel(ts){
+    var d = new Date(ts);
+    var today = dayKey(Date.now());
+    var yest = dayKey(Date.now() - 86400000);
+    var k = dayKey(ts);
+    if (k === today) return "اليوم";
+    if (k === yest) return "أمس";
+    try{
+      return d.toLocaleDateString("ar-EG-u-nu-latn", {weekday:"long", day:"numeric", month:"long"});
+    }catch(e){
+      return d.getDate() + "/" + (d.getMonth()+1);
+    }
+  }
+  function tripTime(ts){
+    try{
+      return new Date(ts).toLocaleTimeString("ar-EG-u-nu-latn", {hour:"2-digit", minute:"2-digit"});
+    }catch(e){
+      var d = new Date(ts);
+      return pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
   }
   function loadTrips(){
     allTrips().then(function(list){
@@ -639,15 +699,42 @@
         box.innerHTML = '<div class="empty">مفيش رحلات محفوظة لسه.<br>اضغط «ابدأ الرحلة» وسيب الشاشة مولعة.</div>';
         return;
       }
-      box.innerHTML = "";
+      var groups = {}, order = [];
       list.forEach(function(t){
-        var s = tripSummary(t);
-        var el = document.createElement("div");
-        el.className = "trip";
-        el.innerHTML = '<div class="d"><h3>' + arDate(t.startedAt) + '</h3>' +
-          '<p>' + s.dist + ' كم • ' + s.dur + ' • ' + s.stops + ' ستوب</p></div><div class="go">‹</div>';
-        el.addEventListener("click", function(){ openDetail(t.id); });
-        box.appendChild(el);
+        var k = dayKey(t.startedAt);
+        if (!groups[k]){ groups[k] = {key:k, ts:t.startedAt, trips:[]}; order.push(k); }
+        groups[k].trips.push(t);
+      });
+      order.sort(function(a,b){ return a < b ? 1 : (a > b ? -1 : 0); });
+      box.innerHTML = "";
+      order.forEach(function(k){
+        var g = groups[k];
+        var totDist = 0, totDur = 0, totStop = 0;
+        g.trips.forEach(function(t){
+          totDist += t.distanceM || 0;
+          totDur += (t.endedAt || Date.now()) - t.startedAt;
+          totStop += stopMs(t);
+        });
+        var wrap = document.createElement("div");
+        wrap.className = "daygroup";
+        var head = document.createElement("div");
+        head.className = "dayhead";
+        head.innerHTML = '<div class="dname">' + dayLabel(g.ts) + '</div>' +
+          '<div class="dtot">' + g.trips.length + ' رحلة · ' + km(totDist) + ' كم · ' + hms(totDur) + ' · ستوب ' + hms(totStop) + '</div>';
+        wrap.appendChild(head);
+        var inner = document.createElement("div");
+        inner.className = "triplist";
+        g.trips.forEach(function(t){
+          var sm = tripSummary(t);
+          var el = document.createElement("div");
+          el.className = "trip";
+          el.innerHTML = '<div class="d"><h3>' + tripTime(t.startedAt) + '</h3>' +
+            '<p>' + sm.dist + ' كم • ' + sm.dur + ' • ' + sm.stops + ' ستوب</p></div><div class="go">‹</div>';
+          el.addEventListener("click", function(){ openDetail(t.id); });
+          inner.appendChild(el);
+        });
+        wrap.appendChild(inner);
+        box.appendChild(wrap);
       });
     }).catch(function(){ $("tripList").innerHTML = '<div class="empty">التخزين مش متاح على المتصفح ده.</div>'; });
   }
@@ -679,7 +766,7 @@
         if (pts.length){
           L.polyline(pts, {color:"#8FE3C4", weight:10, opacity:.35}).addTo(detailLayer);
           L.polyline(pts, {color:"#2E9C79", weight:5}).addTo(detailLayer);
-          detailMap.fitBounds(pts, {padding:[26,26]});
+          detailMap.fitBounds(pts, {paddingTopLeft:[26,54], paddingBottomRight:[26,30]});
         } else {
           detailMap.setView([30.05,31.25], 12);
         }
@@ -691,10 +778,11 @@
       }, 60);
       var rows = t.stops.map(function(st, i){
         return '<div class="stoprow"><span class="n">' + (i+1) + '</span>' +
-               '<span>وقف الساعة ' + arDate(st.startAt).split(" ").slice(-1)[0] + '</span>' +
+               '<span>وقف الساعة ' + tripTime(st.startAt) + '</span>' +
                '<span class="v">' + hms((st.endAt||st.startAt) - st.startAt) + '</span></div>';
       }).join("");
       $("detailStops").innerHTML = rows || '<div class="empty">مفيش ستوبات في الرحلة دي.</div>';
+      $("detailStopsTitle").textContent = "الستوبات · إجمالي الوقوف " + hms(stopMs(t));
     });
   }
   $("detailClose").addEventListener("click", function(){ $("detail").classList.remove("open"); });
@@ -735,6 +823,7 @@
     beginTrip(r);
   });
   $("endBtn").addEventListener("click", endTrip);
+  $("newTripBtn").addEventListener("click", startNewTrip);
 
   /* ---------- install ---------- */
   var deferredPrompt = null;
