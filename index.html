@@ -74,6 +74,48 @@
   .map{height:46vh; min-height:280px; border-radius:var(--radius); overflow:hidden; border:1px solid var(--line);
     box-shadow:var(--shadow); background:var(--bg2); z-index:0}
   .stats{display:grid; grid-template-columns:1.1fr 1.2fr .8fr; gap:8px; margin:12px 0}
+  .stats.stats5{grid-template-columns:repeat(3,1fr)}
+  .session{display:flex; align-items:center; gap:10px; margin:0 2px 12px}
+  .session-start{width:100%; border:1px dashed var(--mint2); background:var(--mint-soft); color:var(--ink);
+    border-radius:16px; padding:12px 14px; font-family:inherit; font-size:14px; font-weight:800; cursor:pointer}
+  html[data-theme="dark"] .session-start{color:var(--mint)}
+  .session-live{display:flex; align-items:center; gap:10px; width:100%; background:linear-gradient(135deg,var(--green),var(--green2));
+    color:#EAFBF4; border-radius:16px; padding:10px 14px; box-shadow:var(--shadow)}
+  .session-live .lbl{font-size:12.5px; opacity:.85}
+  .session-live b{font-size:20px; font-variant-numeric:tabular-nums; letter-spacing:.5px}
+  .live-dot{width:9px;height:9px;border-radius:50%;background:var(--mint);animation:pulse 1.8s infinite;flex:0 0 auto}
+  .session-end{margin-inline-start:auto; background:rgba(143,227,196,.16); color:var(--mint); border:none;
+    border-radius:12px; padding:8px 12px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer}
+  .pricerow{display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line);
+    border-radius:16px; padding:10px 14px; margin-top:12px; box-shadow:var(--shadow)}
+  .pricerow label{font-size:13px; color:var(--muted)}
+  .pricerow input{width:92px; margin-inline-start:auto; background:var(--bg); color:var(--ink); border:1px solid var(--line);
+    border-radius:12px; padding:9px 10px; font-family:inherit; font-size:15px; font-weight:700; text-align:center;
+    font-variant-numeric:tabular-nums}
+  .pricerow .perkm{font-size:11.5px; color:var(--muted); min-width:64px; text-align:end}
+  .pricewrap{display:flex; align-items:center; gap:4px; flex:0 0 auto}
+  .pricewrap input{width:64px; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:11px;
+    padding:7px 8px; font-family:inherit; font-size:13px; font-weight:700; text-align:center; font-variant-numeric:tabular-nums}
+  .pricewrap span{font-size:11px; color:var(--muted)}
+  .dmoney{font-size:12px; color:var(--mint2); font-weight:700; margin-top:2px}
+  .fuelcard{display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line);
+    border-radius:16px; padding:10px 14px; margin:0 0 10px; box-shadow:var(--shadow)}
+  .fuelcard .fcinfo{display:flex; flex-direction:column; gap:2px}
+  .fuelcard .fcinfo b{font-size:13px}
+  .fuelcard .fcinfo span{font-size:11.5px; color:var(--muted)}
+  .mini-btn{margin-inline-start:auto; background:var(--mint-soft); color:var(--ink); border:none; border-radius:12px;
+    padding:8px 12px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer}
+  html[data-theme="dark"] .mini-btn{color:var(--mint)}
+  .netline{font-size:12px; color:var(--muted); margin-top:8px; text-align:center; line-height:1.7}
+  .netline b{color:var(--ink); font-variant-numeric:tabular-nums}
+  .hint{font-size:12.5px; color:var(--muted); margin:0 4px 12px}
+  .sumtext{white-space:pre-wrap; background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:14px; font-family:inherit; font-size:13px; line-height:1.9; color:var(--ink); margin:0;
+    font-variant-numeric:tabular-nums; box-shadow:var(--shadow)}
+  .cmpcard{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:10px 14px; margin:0 0 10px;
+    box-shadow:var(--shadow); font-size:12px; color:var(--muted); line-height:1.9}
+  .cmpcard b{color:var(--ink); font-variant-numeric:tabular-nums}
+  html[data-theme="dark"] .dmoney{color:var(--mint)}
   .stat{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:10px 8px; text-align:center;
     box-shadow:var(--shadow)}
   .stat .k{display:block; font-size:11px; color:var(--muted); margin-bottom:2px}
@@ -94,12 +136,15 @@
   .btn.danger{background:transparent; color:var(--danger); border:1.5px solid var(--danger)}
   .btn.ghost{background:var(--card); color:var(--ink); border:1px solid var(--line); font-size:14px; padding:12px; box-shadow:var(--shadow)}
   .btn.small{font-size:13.5px; padding:11px 14px; border-radius:14px; width:auto}
+  .btnrow{display:flex; gap:10px; align-items:stretch}
+  .btnrow .btn{flex:1 1 auto; width:auto}
+  .btnrow #endBtn{flex:0 0 34%}
   h2{font-size:17px; margin:18px 2px 10px; font-weight:800}
   .triplist{display:grid; gap:14px}
   .daygroup{display:grid; gap:8px}
-  .dayhead{display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:0 4px}
+  .dayhead{display:flex; flex-direction:column; gap:3px; padding:0 4px}
   .dayhead .dname{font-weight:800; font-size:14px}
-  .dayhead .dtot{font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; text-align:end}
+  .dayhead .dtot{font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; text-align:start}
   .daygroup .triplist{display:grid; gap:8px}
   .trip{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 14px; box-shadow:var(--shadow);
     display:flex; align-items:center; gap:12px; cursor:pointer}
@@ -169,6 +214,16 @@
     <button id="themeBtn" class="icon-btn" aria-label="تبديل الوضع الليلي">🌙</button>
   </header>
 
+  <div class="session" id="sessionBar">
+    <button id="sessionStart" class="session-start">ابدأ الشيفت</button>
+    <div id="sessionLive" class="session-live hidden">
+      <span class="live-dot"></span>
+      <span class="lbl">الشيفت</span>
+      <b id="sessionClock">00:00:00</b>
+      <button id="sessionEnd" class="session-end">إنهاء الشيفت</button>
+    </div>
+  </div>
+
   <section id="liveView">
     <div class="chips">
       <span id="gpsChip" class="chip"><span class="dot"></span>GPS مش متفعّل</span>
@@ -188,10 +243,12 @@
       </button>
     </div>
 
-    <div class="stats">
+    <div class="stats stats5">
+      <div class="stat"><span class="k">السرعة</span><b id="speedVal">0</b><span class="u">كم/س</span></div>
       <div class="stat"><span class="k">المسافة</span><b id="distVal">0.00</b><span class="u">كم</span></div>
       <div class="stat"><span class="k">الوقت</span><b id="timeVal">00:00:00</b></div>
       <div class="stat"><span class="k">ستوب بوينت</span><b id="stopsVal">0</b></div>
+      <div class="stat"><span class="k">الكسب/كم</span><b id="earnVal">—</b><span class="u">ج.م</span></div>
     </div>
 
     <div id="stopCard" class="stopcard hidden">
@@ -212,8 +269,10 @@
 
     <div class="actions">
       <button id="startBtn" class="btn primary">ابدأ الرحلة</button>
-      <button id="newTripBtn" class="btn primary hidden">رحلة جديدة</button>
-      <button id="endBtn" class="btn danger small hidden">إنهاء (قف تمامًا)</button>
+      <div id="tripBtns" class="btnrow hidden">
+        <button id="newTripBtn" class="btn primary">رحلة جديدة</button>
+        <button id="endBtn" class="btn danger small">إنهاء</button>
+      </div>
       <button id="installBtn" class="btn ghost hidden">ثبّت التطبيق على الشاشة الرئيسية</button>
       <p class="privacy">كل الرحلات بتتسجل على تليفونك بس — مفيش حاجة بتطلع منه.</p>
     </div>
@@ -221,6 +280,12 @@
 
   <section id="tripsView" class="hidden">
     <h2>رحلاتي</h2>
+    <div class="fuelcard">
+      <div class="fcinfo"><b>البنزين</b><span id="fuelInfo">مش متظبط</span></div>
+      <button id="fuelEdit" class="mini-btn">تعديل</button>
+    </div>
+    <div class="cmpcard" id="cmpCard"></div>
+    <button id="summaryBtn" class="btn ghost">ملخص اليوم — انسخه وابعته</button>
     <div id="tripList" class="triplist"></div>
   </section>
 </div>
@@ -246,10 +311,50 @@
       <div class="stat"><span class="k">الوقت</span><b id="dTime">00:00:00</b></div>
       <div class="stat"><span class="k">ستوب بوينت</span><b id="dStops">0</b></div>
     </div>
+    <div class="pricerow">
+      <label for="dPrice">سعر الرحلة (ج.م)</label>
+      <input id="dPrice" type="number" inputmode="decimal" min="0" step="1" placeholder="0">
+      <span class="perkm" id="dPerKm"></span>
+    </div>
+    <div class="netline" id="dNet"></div>
     <h2 id="detailStopsTitle">الستوبات</h2>
     <div id="detailStops"></div>
     <div class="actions" style="margin-top:14px">
       <button id="deleteTrip" class="btn danger small">مسح الرحلة</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="fuelSheet">
+  <div class="head">
+    <h2>إعدادات البنزين</h2>
+    <button class="icon-btn" id="fuelClose" aria-label="قفل">✕</button>
+  </div>
+  <div class="body">
+    <p class="hint">مرة واحدة بس. التطبيق بيستخدمها يحسب بنزين كل رحلة لوحده.</p>
+    <div class="pricerow">
+      <label for="fuelPer100">استهلاك العربية (لتر / 100 كم)</label>
+      <input id="fuelPer100" type="number" inputmode="decimal" step="0.1" min="0" placeholder="8">
+    </div>
+    <div class="pricerow">
+      <label for="fuelPrice">سعر اللتر (ج.م)</label>
+      <input id="fuelPrice" type="number" inputmode="decimal" step="0.25" min="0" placeholder="15">
+    </div>
+    <div class="actions" style="margin-top:14px">
+      <button id="fuelSave" class="btn primary">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sumSheet">
+  <div class="head">
+    <h2>ملخص اليوم</h2>
+    <button class="icon-btn" id="sumClose" aria-label="قفل">✕</button>
+  </div>
+  <div class="body">
+    <pre id="sumText" class="sumtext"></pre>
+    <div class="actions" style="margin-top:14px">
+      <button id="sumCopy" class="btn primary">انسخ الملخص</button>
     </div>
   </div>
 </div>
@@ -427,6 +532,7 @@
   var watchId = null;
   var lastFix = null;       // {lat,lng,t}
   var lastMoveAt = 0;       // last time we saw real movement
+  var curSpeed = 0;         // m/s, for the speed card
   var activeStop = null;    // {id, lat, lng, startAt, endAt}
   var wakeLock = null;
   var tickTimer = null;
@@ -440,6 +546,131 @@
       points: [], stops: [], status: "active"
     };
   }
+
+  /* ---------- fuel settings + averages ---------- */
+  var settings = {fuelPer100: 0, fuelPrice: 0};
+  var tripsCache = [];
+  function fuelCost(t){
+    if (!settings.fuelPer100 || !settings.fuelPrice) return 0;
+    return (t.distanceM / 1000) * (settings.fuelPer100 / 100) * settings.fuelPrice;
+  }
+  function avgPerKm(){
+    var money = 0, dist = 0;
+    tripsCache.forEach(function(t){
+      if (t.price > 0 && t.distanceM > 80){ money += t.price; dist += t.distanceM / 1000; }
+    });
+    return dist > 0 ? money / dist : null;
+  }
+  function renderFuel(){
+    var el = $("fuelInfo");
+    if (!el) return;
+    el.textContent = (settings.fuelPer100 && settings.fuelPrice)
+      ? settings.fuelPer100 + " لتر/100كم · " + settings.fuelPrice + " ج.م/لتر"
+      : "مش متظبط — اضغط تعديل";
+  }
+
+  /* ---------- session ---------- */
+  var session = null;       // {startedAt}
+  function renderSession(){
+    var startBtn = $("sessionStart"), live = $("sessionLive");
+    if (!startBtn || !live) return;
+    if (session){
+      startBtn.classList.add("hidden");
+      live.classList.remove("hidden");
+      $("sessionClock").textContent = hms(Date.now() - session.startedAt);
+    } else {
+      startBtn.classList.remove("hidden");
+      live.classList.add("hidden");
+    }
+  }
+  function startSession(){
+    session = {startedAt: Date.now()};
+    setMeta("session", session);
+    renderSession();
+    toast("الجلسة بدأت");
+  }
+  function startShift(){
+    if (!session){ session = {startedAt: Date.now()}; setMeta("session", session); renderSession(); }
+    if (!trip) beginTrip(null);
+    toast("الشيفت بدأ — بنسجل");
+  }
+  function endShift(){
+    if (trip){ saveAndStop(); resetLive(); showIdleButtons(); }
+    if (session){ session = null; clearMeta("session"); }
+    renderSession();
+    toast("الشيفت خلص — اتحفظ في رحلاتي");
+  }
+
+  function dayStats(){
+    var days = {};
+    tripsCache.forEach(function(t){
+      var k = dayKey(t.startedAt);
+      var d = days[k] || (days[k] = {key:k, dist:0, dur:0, money:0, count:0, ts:t.startedAt});
+      d.dist += t.distanceM || 0;
+      d.dur += (t.endedAt || t.startedAt) - t.startedAt;
+      d.money += t.price || 0;
+      d.count++;
+    });
+    return days;
+  }
+  function weekdayName(ts){
+    try{ return new Date(ts).toLocaleDateString("ar-EG-u-nu-latn", {weekday:"long"}); }catch(e){ return ""; }
+  }
+  function bestWeekday(days){
+    var by = {};
+    Object.keys(days).forEach(function(k){
+      var d = days[k], w = weekdayName(d.ts);
+      var o = by[w] || (by[w] = {money:0, km:0, n:0});
+      o.money += d.money; o.km += d.dist; o.n++;
+    });
+    var best = null;
+    Object.keys(by).forEach(function(w){
+      var o = by[w];
+      var score = (o.money > 0) ? (o.money / o.n) : (o.km / o.n);
+      if (!best || score > best.score) best = {w:w, score:score, money:o.money};
+    });
+    return best;
+  }
+  function compareText(){
+    var days = dayStats();
+    var keys = Object.keys(days);
+    if (keys.length < 2) return "";
+    var todayKey = dayKey(Date.now());
+    var today = days[todayKey];
+    var others = keys.filter(function(k){ return k !== todayKey && days[k].money > 0; });
+    var out = [];
+    if (today && today.money > 0 && others.length){
+      var sum = 0; others.forEach(function(k){ sum += days[k].money; });
+      var avg = sum / others.length;
+      var diff = ((today.money - avg) / avg) * 100;
+      out.push("مقارنة: النهاردة " + today.money.toFixed(0) + " ج.م مقابل متوسطك اليومي " + avg.toFixed(0) + " ج.م (" + (diff >= 0 ? "أعلى " : "أقل ") + Math.abs(diff).toFixed(0) + "%)");
+    }
+    var bw = bestWeekday(days);
+    if (bw && keys.length >= 2) out.push("أحسن يوم عندك: " + bw.w);
+    return out.join("\n");
+  }
+  function renderCmp(){
+    var el = $("cmpCard");
+    if (!el) return;
+    var t = compareText();
+    el.innerHTML = t ? t.replace(/\n/g, "<br>") : "المقارنة هتظهر لما يكون عندك أكتر من يوم فيه أسعار.";
+  }
+
+  function endSession(){
+    if (!session) return;
+    var total = hms(Date.now() - session.startedAt);
+    session = null;
+    clearMeta("session");
+    renderSession();
+    toast("الجلسة خلصت — " + total);
+  }
+
+  function updateNetChip(){
+    if (!navigator.onLine) setChip($("netChip"), false, "أوفلاين — بنسجل عادي", false);
+    else setChip($("netChip"), true, "خريطة OSM", false);
+  }
+  window.addEventListener("online", function(){ updateNetChip(); toast("النت رجع — الخريطة هتظهر"); });
+  window.addEventListener("offline", function(){ updateNetChip(); toast("النت قطع — التسجيل مكمل"); });
 
   /* ---------- chips ---------- */
   function setChip(el, on, text, bad){
@@ -468,10 +699,19 @@
 
   /* ---------- rendering ---------- */
   function renderStats(){
-    var now = trip ? Date.now() : 0;
+    var now = Date.now();
+    var stale = !lastFix || (now - lastFix.t) > 4000;
+    var spd = (trip && !stale) ? curSpeed : 0;
+    $("speedVal").textContent = trip ? String(Math.round(spd * 3.6)) : "0";
     $("distVal").textContent = trip ? km(trip.distanceM) : "0.00";
     $("timeVal").textContent = trip ? hms(now - trip.startedAt) : "00:00:00";
     $("stopsVal").textContent = trip ? String(trip.stops.length) : "0";
+    var earn = "—";
+    if (trip && trip.price > 0 && trip.distanceM > 80){
+      earn = (trip.price / (trip.distanceM / 1000)).toFixed(1);
+    }
+    $("earnVal").textContent = earn;
+    renderSession();
   }
   function renderStopCard(){
     var card = $("stopCard");
@@ -516,6 +756,7 @@
     // real movement: 8 m of displacement, or 4 m after a few seconds (slow walking)
     var moved = (d >= CFG.minStep) || (d >= CFG.minStep/2 && (t - lastFix.t) >= 4000);
 
+    curSpeed = curSpeed ? (curSpeed * 0.55 + (d / dt) * 0.45) : (d / dt);
     if (moved){
       trip.distanceM += d;
       lastFix = p;
@@ -597,13 +838,14 @@
       saveActive();
     }
     $("startBtn").classList.add("hidden");
-    $("newTripBtn").classList.remove("hidden");
-    $("endBtn").classList.remove("hidden");
+    $("tripBtns").classList.remove("hidden");
     document.body.classList.add("tracking");
     startWatch();
     keepAwake();
     renderStats(); renderStopCard();
     if (tickTimer) clearInterval(tickTimer);
+    if (saveTimer) clearInterval(saveTimer);
+    saveTimer = setInterval(saveActive, 30000);
     tickTimer = setInterval(function(){
       renderStats(); renderStopCard(); refreshStopTooltips();
       checkStop();
@@ -618,6 +860,7 @@
     trip.status = "done";
     stopWatch();
     if (tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+    if (saveTimer){ clearInterval(saveTimer); saveTimer = null; }
     if (wakeLock && !wakeLock.released){ try{ wakeLock.release(); }catch(e){} wakeLock = null; }
     var finished = JSON.parse(JSON.stringify(trip));
     putTrip(finished).then(function(){ clearMeta("active"); loadTrips(); });
@@ -636,8 +879,7 @@
 
   function showIdleButtons(){
     $("startBtn").classList.remove("hidden");
-    $("newTripBtn").classList.add("hidden");
-    $("endBtn").classList.add("hidden");
+    $("tripBtns").classList.add("hidden");
   }
 
   function endTrip(){
@@ -694,6 +936,8 @@
   }
   function loadTrips(){
     allTrips().then(function(list){
+      tripsCache = list;
+      renderCmp();
       var box = $("tripList");
       if (!list.length){
         box.innerHTML = '<div class="empty">مفيش رحلات محفوظة لسه.<br>اضغط «ابدأ الرحلة» وسيب الشاشة مولعة.</div>';
@@ -709,18 +953,24 @@
       box.innerHTML = "";
       order.forEach(function(k){
         var g = groups[k];
-        var totDist = 0, totDur = 0, totStop = 0;
+        var totDist = 0, totDur = 0, totStop = 0, totMoney = 0, totFuel = 0;
         g.trips.forEach(function(t){
           totDist += t.distanceM || 0;
           totDur += (t.endedAt || Date.now()) - t.startedAt;
           totStop += stopMs(t);
+          totMoney += (t.price || 0);
+          totFuel += fuelCost(t);
         });
+        var perKm = (totMoney > 0 && totDist > 80) ? (totMoney / (totDist/1000)).toFixed(1) : null;
         var wrap = document.createElement("div");
         wrap.className = "daygroup";
         var head = document.createElement("div");
         head.className = "dayhead";
         head.innerHTML = '<div class="dname">' + dayLabel(g.ts) + '</div>' +
-          '<div class="dtot">' + g.trips.length + ' رحلة · ' + km(totDist) + ' كم · ' + hms(totDur) + ' · ستوب ' + hms(totStop) + '</div>';
+          '<div class="dtot">' + g.trips.length + ' رحلة · ' + km(totDist) + ' كم · ' + hms(totDur) + ' · ستوب ' + hms(totStop) + '</div>' +
+          '<div class="dmoney">' + (totMoney > 0
+            ? 'الدخل ' + totMoney.toFixed(0) + ' ج.م' + (perKm ? ' · متوسط ' + perKm + ' ج.م/كم' : '')
+            : 'مفيش أسعار متسجلة لسه') + '</div>';
         wrap.appendChild(head);
         var inner = document.createElement("div");
         inner.className = "triplist";
@@ -729,7 +979,19 @@
           var el = document.createElement("div");
           el.className = "trip";
           el.innerHTML = '<div class="d"><h3>' + tripTime(t.startedAt) + '</h3>' +
-            '<p>' + sm.dist + ' كم • ' + sm.dur + ' • ' + sm.stops + ' ستوب</p></div><div class="go">‹</div>';
+            '<p>' + sm.dist + ' كم • ' + sm.dur + ' • ' + sm.stops + ' ستوب</p></div>' +
+            '<div class="pricewrap"><input type="number" inputmode="decimal" min="0" step="1" placeholder="السعر"><span>ج.م</span></div>' +
+            '<div class="go">‹</div>';
+          var pin = el.querySelector(".pricewrap input");
+          if (t.price) pin.value = t.price;
+          pin.addEventListener("click", function(e){ e.stopPropagation(); });
+          pin.addEventListener("change", function(e){
+            e.stopPropagation();
+            var v = parseFloat(pin.value);
+            if (isNaN(v) || v < 0) v = 0;
+            t.price = v;
+            putTrip(t).then(loadTrips);
+          });
           el.addEventListener("click", function(){ openDetail(t.id); });
           inner.appendChild(el);
         });
@@ -782,9 +1044,89 @@
                '<span class="v">' + hms((st.endAt||st.startAt) - st.startAt) + '</span></div>';
       }).join("");
       $("detailStops").innerHTML = rows || '<div class="empty">مفيش ستوبات في الرحلة دي.</div>';
+      var dp = $("dPrice");
+      dp.value = t.price ? t.price : "";
+      renderDetailNet(t);
+      $("dPerKm").textContent = (t.price > 0 && t.distanceM > 80) ? (t.price / (t.distanceM/1000)).toFixed(1) + " ج.م/كم" : "—";
+      dp.onchange = function(){
+        var v = parseFloat(dp.value);
+        if (isNaN(v) || v < 0) v = 0;
+        t.price = v;
+        $("dPerKm").textContent = (v > 0 && t.distanceM > 80) ? (v / (t.distanceM/1000)).toFixed(1) + " ج.م/كم" : "—";
+        putTrip(t).then(function(){ loadTrips(); renderDetailNet(t); toast("السعر اتسجل"); });
+      };
       $("detailStopsTitle").textContent = "الستوبات · إجمالي الوقوف " + hms(stopMs(t));
     });
   }
+  function renderDetailNet(t){
+    var fc = fuelCost(t);
+    var perkm = (t.price > 0 && t.distanceM > 80) ? t.price / (t.distanceM / 1000) : null;
+    var avg = avgPerKm();
+    var parts = [];
+    if (t.price > 0){
+      parts.push("الدخل <b>" + t.price.toFixed(0) + " ج.م</b>");
+      if (fc > 0){
+        parts.push("بنزين <b>" + fc.toFixed(0) + " ج.م</b>");
+        parts.push("صافي <b>" + (t.price - fc).toFixed(0) + " ج.م</b>");
+      }
+      if (perkm && avg){
+        parts.push((perkm >= avg ? "أعلى من متوسطك" : "أقل من متوسطك") + " (" + avg.toFixed(1) + " ج.م/كم)");
+      }
+    } else {
+      parts.push("اكتب سعر الرحلة عشان تعرف كسبك للكيلو");
+    }
+    $("dNet").innerHTML = parts.join(" · ");
+    $("dPerKm").textContent = perkm ? perkm.toFixed(1) + " ج.م/كم" : "—";
+  }
+
+  function buildSummary(){
+    var key = dayKey(Date.now());
+    var list = tripsCache.filter(function(t){ return dayKey(t.startedAt) === key; });
+    if (!list.length) return "مفيش رحلات النهاردة لسه.";
+    var dist = 0, dur = 0, stop = 0, money = 0, fuel = 0;
+    list.forEach(function(t){
+      dist += t.distanceM || 0;
+      dur += (t.endedAt || Date.now()) - t.startedAt;
+      stop += stopMs(t);
+      money += t.price || 0;
+      fuel += fuelCost(t);
+    });
+    var avg = (money > 0 && dist > 80) ? (money / (dist/1000)).toFixed(1) : "—";
+    var lines = [];
+    lines.push("مسار — ملخص اليوم");
+    lines.push("الرحلات: " + list.length);
+    lines.push("المسافة: " + km(dist) + " كم");
+    lines.push("الوقت: " + hms(dur));
+    lines.push("الوقوف: " + hms(stop));
+    if (money > 0){
+      lines.push("الدخل: " + money.toFixed(0) + " ج.م");
+      if (fuel > 0){
+        lines.push("البنزين: " + fuel.toFixed(0) + " ج.م");
+        lines.push("الصافي: " + (money - fuel).toFixed(0) + " ج.م");
+      }
+      lines.push("متوسط الكسب: " + avg + " ج.م/كم");
+    }
+    var cmp = compareText();
+    if (cmp) lines.push("", cmp);
+    lines.push("");
+    list.slice().sort(function(a,b){ return a.startedAt - b.startedAt; }).forEach(function(t, i){
+      var p = (t.price > 0) ? " · " + t.price.toFixed(0) + " ج.م" + (t.distanceM > 80 ? " · " + (t.price/(t.distanceM/1000)).toFixed(1) + "/كم" : "") : "";
+      lines.push((i+1) + ") " + tripTime(t.startedAt) + " · " + km(t.distanceM) + " كم · " + hms((t.endedAt||t.startedAt) - t.startedAt) + " · " + t.stops.length + " ستوب" + p);
+    });
+    return lines.join("\n");
+  }
+  $("summaryBtn").addEventListener("click", function(){
+    $("sumText").textContent = buildSummary();
+    $("sumSheet").classList.add("open");
+  });
+  $("sumClose").addEventListener("click", function(){ $("sumSheet").classList.remove("open"); });
+  $("sumCopy").addEventListener("click", function(){
+    var txt = $("sumText").textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast("اتنسخ — ابعته على واتساب"); }, function(){ toast("مقدرتش أنسخ، حدد النص بيدك"); });
+    } else { toast("حدد النص وانسخه بيدك"); }
+  });
+
   $("detailClose").addEventListener("click", function(){ $("detail").classList.remove("open"); });
   $("deleteTrip").addEventListener("click", function(){
     if (!currentDetail) return;
@@ -824,6 +1166,25 @@
   });
   $("endBtn").addEventListener("click", endTrip);
   $("newTripBtn").addEventListener("click", startNewTrip);
+  $("fuelEdit").addEventListener("click", function(){
+    $("fuelPer100").value = settings.fuelPer100 || "";
+    $("fuelPrice").value = settings.fuelPrice || "";
+    $("fuelSheet").classList.add("open");
+  });
+  $("fuelClose").addEventListener("click", function(){ $("fuelSheet").classList.remove("open"); });
+  $("fuelSave").addEventListener("click", function(){
+    var a = parseFloat($("fuelPer100").value), b = parseFloat($("fuelPrice").value);
+    settings.fuelPer100 = (isNaN(a) || a < 0) ? 0 : a;
+    settings.fuelPrice = (isNaN(b) || b < 0) ? 0 : b;
+    setMeta("settings", settings);
+    renderFuel(); loadTrips();
+    if (currentDetail) renderDetailNet(currentDetail);
+    $("fuelSheet").classList.remove("open");
+    toast("إعدادات البنزين اتحفظت");
+  });
+
+  $("sessionStart").addEventListener("click", startShift);
+  $("sessionEnd").addEventListener("click", endShift);
 
   /* ---------- install ---------- */
   var deferredPrompt = null;
@@ -844,7 +1205,16 @@
 
   /* ---------- boot ---------- */
   function boot(){
-    renderStats(); loadTrips(); updateWakeChip();
+    renderStats(); loadTrips(); updateWakeChip(); renderSession();
+    getMeta("settings").then(function(sv){
+      if (sv){ settings = {fuelPer100: sv.fuelPer100 || 0, fuelPrice: sv.fuelPrice || 0}; }
+      renderFuel();
+      if (currentDetail) renderDetailNet(currentDetail);
+    });
+    getMeta("session").then(function(sv){
+      if (sv && sv.startedAt){ session = sv; renderSession(); }
+    });
+    setInterval(function(){ if (session) renderSession(); }, 1000);
     if (navigator.permissions && navigator.geolocation){
       navigator.permissions.query({name:"geolocation"}).then(function(st){
         if (st.state !== "granted") return;
@@ -853,7 +1223,7 @@
         }, function(){}, {enableHighAccuracy:false, timeout:8000, maximumAge:60000});
       }).catch(function(){});
     }
-    setChip($("netChip"), true, "خريطة OSM", false);
+    updateNetChip();
     getMeta("active").then(function(a){
       if (a && a.points && a.points.length){
         var pts = a.points.map(function(q){return [q.lat,q.lng];});
